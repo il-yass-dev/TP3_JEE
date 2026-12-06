@@ -1,0 +1,30 @@
+# Identifiants (ne jamais pousser)
+db.properties
+**/db.properties
+!db.properties.example
+
+# Build
+target/
+build/
+bin/
+*.class
+*.war
+
+# Eclipse
+.classpath
+.project
+.settings/
+.metadata/
+.springBeans
+.factorypath
+
+# Serveurs Tomcat locaux (Eclipse)
+Servers/
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+*.log

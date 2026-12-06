@@ -1,5 +1,5 @@
 package filter;
-import java.io.IOException;
+
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -9,6 +9,7 @@ import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import java.io.IOException;
 
 @WebFilter(urlPatterns = {"/dashboard", "/produits", "/produits/*"})
 public class AuthFilter implements Filter {
@@ -17,18 +18,12 @@ public class AuthFilter implements Filter {
             throws IOException, ServletException {
         HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse resp = (HttpServletResponse) response;
-        HttpSession session = req.getSession(false);
 
+        HttpSession session = req.getSession(false);
         if (session == null || session.getAttribute("user") == null) {
-            String destination = req.getRequestURI();
-            if (req.getQueryString() != null) {
-                destination += "?" + req.getQueryString();
-            }
-            HttpSession nouvelleSession = req.getSession(true);
-            nouvelleSession.setAttribute("urlDemandee", destination);
             resp.sendRedirect(req.getContextPath() + "/login");
-            return;
+        } else {
+            chain.doFilter(request, response);
         }
-        chain.doFilter(request, response);
     }
 }

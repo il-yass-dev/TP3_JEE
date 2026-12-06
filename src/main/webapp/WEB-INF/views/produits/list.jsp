@@ -1,61 +1,50 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Catalogue de produits</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
-</head>
+<html>
+<head><meta charset="UTF-8"><title>Produits</title></head>
 <body>
-<main class="container wide">
-    <h1>Catalogue de produits</h1>
+<h1>Produits</h1>
 
-    <c:if test="${not empty flash}">
-        <p class="success"><c:out value="${flash}"/></p>
-    </c:if>
+<c:if test="${not empty sessionScope.flash}">
+  <p style="color:green"><c:out value="${sessionScope.flash}"/></p>
+  <c:remove var="flash" scope="session"/>
+</c:if>
 
-    <p><a class="button-link" href="${pageContext.request.contextPath}/produits?action=new">+ Ajouter un produit</a></p>
+<form method="get" action="${ctx}/produits">
+  <input type="text" name="q" value="<c:out value='${q}'/>" placeholder="Rechercher par nom">
+  <select name="tri">
+    <option value="nom"       ${tri == 'nom'       ? 'selected' : ''}>Nom</option>
+    <option value="prix"      ${tri == 'prix'      ? 'selected' : ''}>Prix croissant</option>
+    <option value="prix_desc" ${tri == 'prix_desc' ? 'selected' : ''}>Prix décroissant</option>
+    <option value="stock"     ${tri == 'stock'     ? 'selected' : ''}>Stock</option>
+  </select>
+  <button type="submit">Rechercher</button>
+</form>
 
-    <c:choose>
-        <c:when test="${empty produits}">
-            <p>Aucun produit.</p>
-        </c:when>
-        <c:otherwise>
-            <table>
-                <thead>
-                    <tr><th>Nom</th><th>Description</th><th>Prix</th><th>Stock</th><th>Actions</th></tr>
-                </thead>
-                <tbody>
-                <c:forEach var="p" items="${produits}">
-                    <tr>
-                        <td><c:out value="${p.nom}"/></td>
-                        <td><c:out value="${p.description}"/></td>
-                        <td><fmt:formatNumber value="${p.prix}" minFractionDigits="2" maxFractionDigits="2"/> DH</td>
-                        <td>
-                            <c:choose>
-                                <c:when test="${p.stock == 0}"><span class="out-stock">0</span></c:when>
-                                <c:otherwise><c:out value="${p.stock}"/></c:otherwise>
-                            </c:choose>
-                        </td>
-                        <td class="actions">
-                            <a href="${pageContext.request.contextPath}/produits?action=edit&id=${p.id}">Éditer</a>
-                            <form method="post" action="${pageContext.request.contextPath}/produits"
-                                  onsubmit="return confirm('Voulez-vous vraiment supprimer ce produit ?');">
-                                <input type="hidden" name="action" value="delete">
-                                <input type="hidden" name="id" value="${p.id}">
-                                <button class="danger" type="submit">Supprimer</button>
-                            </form>
-                        </td>
-                    </tr>
-                </c:forEach>
-                </tbody>
-            </table>
-        </c:otherwise>
-    </c:choose>
+<p><a href="${ctx}/produits?action=new">Nouveau produit</a></p>
 
-    <p><a href="${pageContext.request.contextPath}/dashboard">Retour au tableau de bord</a></p>
-</main>
+<table border="1" cellpadding="6">
+  <tr><th>ID</th><th>Nom</th><th>Description</th><th>Prix</th><th>Stock</th><th>Actions</th></tr>
+  <c:forEach var="p" items="${produits}">
+    <tr>
+      <td>${p.id}</td>
+      <td><c:out value="${p.nom}"/></td>
+      <td><c:out value="${p.description}"/></td>
+      <td><fmt:formatNumber value="${p.prix}" minFractionDigits="2" maxFractionDigits="2"/></td>
+      <td>${p.stock}</td>
+      <td>
+        <a href="${ctx}/produits?action=edit&id=${p.id}">Modifier</a>
+        <form method="post" action="${ctx}/produits?action=delete" style="display:inline">
+          <input type="hidden" name="id" value="${p.id}">
+          <button type="submit" onclick="return confirm('Supprimer ?')">Supprimer</button>
+        </form>
+      </td>
+    </tr>
+  </c:forEach>
+</table>
+<c:if test="${empty produits}"><p>Aucun produit.</p></c:if>
 </body>
 </html>

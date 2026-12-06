@@ -1,15 +1,35 @@
+
 package listener;
+
+import dao.ProduitDao;
+import dao.ProduitDaoJdbc;
+import dao.FabriqueConnexion;
 
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
-import model.ProduitDAO;
-
 
 @WebListener
 public class AppInitListener implements ServletContextListener {
+
     @Override
     public void contextInitialized(ServletContextEvent sce) {
-        sce.getServletContext().setAttribute("produitDAO", new ProduitDAO());
+    	   System.out.println(">>> APPINITLISTENER EST EXECUTE <<<");
+        try {
+          
+            FabriqueConnexion.getConnexion().close();
+            ProduitDao produitDao = new ProduitDaoJdbc();
+
+            sce.getServletContext().setAttribute(
+                "produitDao", produitDao
+            );
+
+            System.out.println("DAO JDBC initialise !");
+            System.out.println("Application initialisee !");
+
+        } catch (Exception e) {
+            System.out.println("ERREUR DE CONNEXION POSTGRESQL !");
+            e.printStackTrace();
+        }
     }
 }
